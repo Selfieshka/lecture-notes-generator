@@ -1,0 +1,3 @@
+spring:
+  application:
+    name: lecture-notes-generator
