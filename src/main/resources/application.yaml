@@ -12,6 +12,9 @@ app:
     region: ${YC_REGION:ru-central1}
     access-key: ${AWS_ACCESS_KEY_ID:}
     secret-key: ${AWS_SECRET_ACCESS_KEY:}
+    storage:
+      endpoint: ${S3_ENDPOINT:https://storage.yandexcloud.net}
+      bucket: ${S3_BUCKET:}
     queue:
       endpoint: ${YMQ_ENDPOINT:https://message-queue.api.cloud.yandex.net}
       url: ${YMQ_QUEUE_URL:}

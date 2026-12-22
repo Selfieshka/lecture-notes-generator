@@ -26,6 +26,7 @@ dependencies {
     implementation 'tech.ydb:ydb-sdk-query:2.4.12'
     implementation 'tech.ydb.auth:yc-auth-provider:2.4.0'
     implementation 'software.amazon.awssdk:sqs:2.61.2'
+    implementation 'software.amazon.awssdk:s3:2.61.2'
     implementation 'software.amazon.awssdk:url-connection-client:2.61.2'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.jetbrains.kotlin:kotlin-test-junit5'

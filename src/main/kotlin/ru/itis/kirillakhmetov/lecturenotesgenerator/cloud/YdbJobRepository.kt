@@ -97,6 +97,7 @@ class YdbJobRepository(
                     attempt_count = $job.attempt_count,
                     lease_until = $job.lease_until,
                     dispatch_at = $job.dispatch_at,
+                    audio_position_seconds = $job.audio_position_seconds,
                     operation_id = $job.operation_id,
                     pdf_key = $job.pdf_key,
                     error_message = $job.error_message,
@@ -131,6 +132,8 @@ class YdbJobRepository(
             "attempt_count" to PrimitiveValue.newInt32(attempts),
             "lease_until" to optionalTimestamp(leaseUntil),
             "dispatch_at" to optionalTimestamp(dispatchAt),
+            "audio_position_seconds" to (audioPositionSeconds?.let { PrimitiveValue.newInt64(it).makeOptional() }
+                ?: OptionalType.of(PrimitiveType.Int64).emptyValue()),
             "operation_id" to optionalText(operationId),
             "pdf_key" to optionalText(pdfKey),
             "error_message" to optionalText(errorMessage),
@@ -153,6 +156,9 @@ class YdbJobRepository(
         attempts = getColumn("attempt_count").int32,
         leaseUntil = timestampOrNull("lease_until"),
         dispatchAt = timestampOrNull("dispatch_at"),
+        audioPositionSeconds = getColumn("audio_position_seconds").let {
+            if (it.isOptionalItemPresent) it.optionalItem.int64 else null
+        },
         operationId = textOrNull("operation_id"),
         pdfKey = textOrNull("pdf_key"),
         errorMessage = textOrNull("error_message"),
@@ -178,7 +184,7 @@ class YdbJobRepository(
                 id: Utf8, created_at: Timestamp, title: Utf8, video_url: Utf8,
                 deadline_at: Timestamp, ready_at: Timestamp, job_status: Utf8, job_stage: Utf8,
                 stage_version: Int64, row_revision: Int64, attempt_count: Int32,
-                lease_until: Timestamp?, dispatch_at: Timestamp?, operation_id: Utf8?,
+                lease_until: Timestamp?, dispatch_at: Timestamp?, audio_position_seconds: Int64?, operation_id: Utf8?,
                 pdf_key: Utf8?, error_message: Utf8?, finished_at: Timestamp?, cleanup_pending: Bool
             >;
         """.trimIndent()
