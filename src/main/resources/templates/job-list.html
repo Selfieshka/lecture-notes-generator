@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Список задач. Генератор конспектов лекций</title>
+  <link rel="stylesheet" th:href="@{/styles.css}">
+</head>
+<body>
+  <main class="page">
+    <header class="page-header">
+      <h1 id="page-title">Список задач</h1>
+      <a class="button" th:href="@{/}">Новая задача</a>
+    </header>
+
+    <p class="panel empty" th:if="${jobs.isEmpty()}">Задач пока нет</p>
+
+    <div class="panel table-scroll" tabindex="0" role="region" aria-labelledby="page-title"
+         th:unless="${jobs.isEmpty()}">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Создано</th>
+            <th scope="col">ID</th>
+            <th scope="col">Название лекции</th>
+            <th scope="col">Ссылка на видео</th>
+            <th scope="col">Статус</th>
+            <th scope="col">Результат</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="job : ${jobs}">
+            <td>
+              <time th:attr="datetime=${job.createdAt}"
+                    th:text="${#temporals.format(job.createdAt, 'dd.MM.yyyy HH:mm', 'Europe/Moscow')}"></time>
+            </td>
+            <td><code th:text="${job.id}"></code></td>
+            <th scope="row" th:text="${job.title}"></th>
+            <td class="breakable" th:text="${job.videoUrl}"></td>
+            <td>
+              <span class="status" th:classappend="${'status--' + #strings.toLowerCase(job.status.name())}"
+                    th:text="${job.status.label}"></span>
+            </td>
+            <td>
+              <a th:if="${job.status.name() == 'SUCCEEDED'}"
+                 th:href="@{/jobs/{id}/pdf(id=${job.id})}">Скачать PDF</a>
+              <span class="field-error" th:if="${job.status.name() == 'FAILED'}"
+                    th:text="${job.errorMessage}"></span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>
