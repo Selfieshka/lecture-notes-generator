@@ -14,6 +14,7 @@
     </header>
 
     <form class="panel form" th:action="@{/jobs}" method="post" novalidate>
+      <p class="field-error" role="alert" th:if="${registrationError}" th:text="${registrationError}"></p>
       <div class="field">
         <label for="title">Название лекции</label>
         <input id="title" name="title" type="text" required th:value="${titleInput}"

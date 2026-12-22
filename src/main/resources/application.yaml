@@ -1,3 +1,21 @@
 spring:
   application:
     name: lecture-notes-generator
+
+server:
+  port: ${PORT:8080}
+
+app:
+  mode: ${APP_MODE:web}
+  job-processing-timeout: ${JOB_PROCESSING_TIMEOUT:26h}
+  cloud:
+    region: ${YC_REGION:ru-central1}
+    access-key: ${AWS_ACCESS_KEY_ID:}
+    secret-key: ${AWS_SECRET_ACCESS_KEY:}
+    queue:
+      endpoint: ${YMQ_ENDPOINT:https://message-queue.api.cloud.yandex.net}
+      url: ${YMQ_QUEUE_URL:}
+    ydb:
+      connection-string: ${YDB_CONNECTION_STRING:}
+      anonymous-credentials: ${YDB_ANONYMOUS_CREDENTIALS:0}
+      table-name: ${YDB_JOBS_TABLE:vvot15-jobs-table}
