@@ -8,6 +8,7 @@ interface JobRepository {
     fun findAll(): List<LectureJob>
     fun findById(id: UUID): LectureJob?
     fun findRecoverable(now: Instant, limit: Int): List<UUID>
+    fun findPendingCleanup(now: Instant, limit: Int): List<UUID>
     fun replace(job: LectureJob, expectedRevision: Long): Boolean
 }
 

@@ -12,12 +12,14 @@ class StageUnavailable(stage: JobStage) : RuntimeException("Stage handler is not
 class JobWorker(
     private val repository: JobRepository,
     private val dispatcher: JobDispatcher,
+    private val cleanup: JobCleanup,
     handlers: List<JobStageHandler>,
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
     private val handlersByStage = handlers.associateBy { it.stage }
 
     fun process(message: JobMessage) {
+        val cleanupStopAt = Instant.now().plusSeconds(250)
         val claimed = repository.change(message.jobId) { job ->
             val now = Instant.now()
             val due = job.leaseUntil?.let { it <= now } ?: true
@@ -36,7 +38,10 @@ class JobWorker(
                 )
             }
         } ?: return
-        if (claimed.status.isTerminal) return
+        if (claimed.status.isTerminal) {
+            cleanup.cleanIfDue(claimed.id, cleanupStopAt)
+            return
+        }
 
         logger.info("Started job {} stage {} version {}", claimed.id, claimed.stage, claimed.version)
         val outcome = try {
@@ -61,10 +66,14 @@ class JobWorker(
         }
 
         if (updated?.dispatchAt != null) dispatcher.publish(updated.id)
+        if (updated?.status?.isTerminal == true) cleanup.cleanIfDue(updated.id, cleanupStopAt)
     }
 
     fun recover() {
-        for (id in repository.findRecoverable(Instant.now(), limit = 20)) {
+        val startedAt = Instant.now()
+        val recoveryStopAt = startedAt.plusSeconds(90)
+        for (id in repository.findRecoverable(startedAt, limit = 20)) {
+            if (Instant.now() >= recoveryStopAt) break
             repository.change(id) { job ->
                 val now = Instant.now()
                 when {
@@ -77,6 +86,7 @@ class JobWorker(
             }
             dispatcher.publish(id)
         }
+        cleanup.recover(startedAt.plusSeconds(230))
     }
 
     private fun LectureJob.apply(outcome: StageOutcome, now: Instant): LectureJob = when (outcome) {

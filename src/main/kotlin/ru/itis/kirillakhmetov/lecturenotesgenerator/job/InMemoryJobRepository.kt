@@ -37,6 +37,15 @@ class InMemoryJobRepository : JobRepository {
             .toList()
 
     @Synchronized
+    override fun findPendingCleanup(now: Instant, limit: Int): List<UUID> =
+        jobs.values.asSequence()
+            .filter { it.status.isTerminal && it.cleanupPending && (it.leaseUntil == null || it.leaseUntil <= now) }
+            .sortedBy { it.finishedAt }
+            .take(limit)
+            .map { it.id }
+            .toList()
+
+    @Synchronized
     override fun replace(job: LectureJob, expectedRevision: Long): Boolean {
         if (jobs[job.id]?.revision != expectedRevision) return false
 

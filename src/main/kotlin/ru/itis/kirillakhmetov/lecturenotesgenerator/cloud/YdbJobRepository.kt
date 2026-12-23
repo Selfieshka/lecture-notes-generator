@@ -83,6 +83,23 @@ class YdbJobRepository(
         while (rows.next()) add(UUID.fromString(rows.getColumn("id").text))
     }
 
+    override fun findPendingCleanup(now: Instant, limit: Int): List<UUID> = buildList {
+        val rows = execute(
+            $$"""
+                DECLARE $now AS Timestamp;
+                DECLARE $limit AS Uint64;
+                SELECT id FROM $$table
+                WHERE job_status IN ('SUCCEEDED', 'FAILED')
+                    AND cleanup_pending
+                    AND (lease_until IS NULL OR lease_until <= $now)
+                ORDER BY finished_at, id
+                LIMIT $limit;
+            """.trimIndent(),
+            Params.of("\$now", PrimitiveValue.newTimestamp(now), "\$limit", PrimitiveValue.newUint64(limit.toLong())),
+        ).getResultSet(0)
+        while (rows.next()) add(UUID.fromString(rows.getColumn("id").text))
+    }
+
     override fun replace(job: LectureJob, expectedRevision: Long): Boolean =
         execute(
             $$"""
