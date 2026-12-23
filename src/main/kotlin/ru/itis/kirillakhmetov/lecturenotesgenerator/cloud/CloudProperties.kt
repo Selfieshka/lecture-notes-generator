@@ -6,6 +6,7 @@ import java.net.URI
 @ConfigurationProperties("app.cloud")
 class CloudProperties(
     val region: String,
+    val folderId: String,
     val accessKey: String,
     val secretKey: String,
     val storage: Storage,
@@ -18,6 +19,11 @@ class CloudProperties(
         require(storage.bucket.isNotBlank()) { "S3_BUCKET must be set" }
         require(queue.url.isNotBlank()) { "YMQ_QUEUE_URL must be set" }
         require(ydb.connectionString.isNotBlank()) { "YDB_CONNECTION_STRING must be set" }
+    }
+
+    fun requireFolderId(): String {
+        require(folderId.isNotBlank()) { "YC_FOLDER_ID must be set" }
+        return folderId
     }
 
     class Storage(val endpoint: URI, val bucket: String)

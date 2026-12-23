@@ -1,5 +1,6 @@
 package ru.itis.kirillakhmetov.lecturenotesgenerator.cloud
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -9,6 +10,7 @@ import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider
 import software.amazon.awssdk.http.urlconnection.UrlConnectionHttpClient
 import software.amazon.awssdk.regions.Region
 import software.amazon.awssdk.services.sqs.SqsClient
+import tech.ydb.auth.AuthIdentity
 import tech.ydb.auth.iam.CloudAuthHelper
 import tech.ydb.core.grpc.GrpcTransport
 import tech.ydb.query.QueryClient
@@ -29,6 +31,10 @@ class CloudClients(private val properties: CloudProperties) {
 
     @Bean
     fun ydbQueryClient(transport: GrpcTransport): QueryClient = QueryClient.newClient(transport).build()
+
+    @Bean
+    @ConditionalOnProperty(name = ["app.mode"], havingValue = "worker")
+    fun workerIamIdentity(): AuthIdentity = CloudAuthHelper.getMetadataAuthProvider().createAuthIdentity()
 
     @Bean
     fun awsCredentialsProvider(): StaticCredentialsProvider =

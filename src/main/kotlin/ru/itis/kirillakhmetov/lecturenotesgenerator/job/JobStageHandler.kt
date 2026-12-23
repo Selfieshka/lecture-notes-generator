@@ -11,6 +11,7 @@ sealed interface StageOutcome {
         val delaySeconds: Int = 0,
         val operationId: String? = null,
         val audioPositionSeconds: Long? = null,
+        val recognitionPositionSeconds: Long? = null,
     ) : StageOutcome {
         init {
             require(delaySeconds in 0..900) { "YMQ delay must be between 0 and 900 seconds" }

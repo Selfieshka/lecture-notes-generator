@@ -1,0 +1,23 @@
+CREATE TABLE `vvot15-jobs-table` (
+    id Utf8 NOT NULL,
+    created_at Timestamp NOT NULL,
+    title Utf8 NOT NULL,
+    video_url Utf8 NOT NULL,
+    deadline_at Timestamp NOT NULL,
+    ready_at Timestamp NOT NULL,
+    job_status Utf8 NOT NULL,
+    job_stage Utf8 NOT NULL,
+    stage_version Int64 NOT NULL,
+    row_revision Int64 NOT NULL,
+    attempt_count Int32 NOT NULL,
+    lease_until Timestamp,
+    dispatch_at Timestamp,
+    audio_position_seconds Int64,
+    recognition_position_seconds Int64,
+    operation_id Utf8,
+    pdf_key Utf8,
+    error_message Utf8,
+    finished_at Timestamp,
+    cleanup_pending Bool NOT NULL,
+    PRIMARY KEY (id)
+);

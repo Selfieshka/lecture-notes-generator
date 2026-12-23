@@ -37,7 +37,7 @@ class ExtractAudioStage(private val storage: MediaStorage, private val json: Obj
                 Files.deleteIfExists(audio)
             }
 
-            val nextPosition = position + PART_SECONDS
+            val nextPosition = position + AUDIO_PART_SECONDS
             if (nextPosition < duration) {
                 StageOutcome.Continue(JobStage.EXTRACT_AUDIO, audioPositionSeconds = nextPosition)
             } else {
@@ -86,7 +86,7 @@ class ExtractAudioStage(private val storage: MediaStorage, private val json: Obj
             listOf(
                 "ffmpeg", "-nostdin", "-v", "error", "-y", "-xerror", "-abort_on", "empty_output",
                 "-rw_timeout", READ_TIMEOUT, "-ss", position.toString(), "-f", "mov", "-i", url,
-                "-map", "0:a:0", "-t", PART_SECONDS.toString(), "-ac", "1", "-ar", "16000",
+                "-map", "0:a:0", "-t", AUDIO_PART_SECONDS.toString(), "-ac", "1", "-ar", "16000",
                 "-c:a", "libopus", "-b:a", "32k", "-f", "ogg", audio.toString(),
             ),
             stopAt,
@@ -118,7 +118,6 @@ class ExtractAudioStage(private val storage: MediaStorage, private val json: Obj
     }
 
     private companion object {
-        const val PART_SECONDS = 30 * 60L
         const val READ_TIMEOUT = "15000000"
     }
 }

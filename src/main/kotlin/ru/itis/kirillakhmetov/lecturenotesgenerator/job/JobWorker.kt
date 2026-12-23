@@ -85,6 +85,7 @@ class JobWorker(
             attempts = 0,
             operationId = outcome.operationId,
             audioPositionSeconds = outcome.audioPositionSeconds ?: audioPositionSeconds,
+            recognitionPositionSeconds = outcome.recognitionPositionSeconds ?: recognitionPositionSeconds,
             errorMessage = null,
         )
 

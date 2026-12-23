@@ -98,6 +98,7 @@ class YdbJobRepository(
                     lease_until = $job.lease_until,
                     dispatch_at = $job.dispatch_at,
                     audio_position_seconds = $job.audio_position_seconds,
+                    recognition_position_seconds = $job.recognition_position_seconds,
                     operation_id = $job.operation_id,
                     pdf_key = $job.pdf_key,
                     error_message = $job.error_message,
@@ -132,8 +133,8 @@ class YdbJobRepository(
             "attempt_count" to PrimitiveValue.newInt32(attempts),
             "lease_until" to optionalTimestamp(leaseUntil),
             "dispatch_at" to optionalTimestamp(dispatchAt),
-            "audio_position_seconds" to (audioPositionSeconds?.let { PrimitiveValue.newInt64(it).makeOptional() }
-                ?: OptionalType.of(PrimitiveType.Int64).emptyValue()),
+            "audio_position_seconds" to optionalInt64(audioPositionSeconds),
+            "recognition_position_seconds" to optionalInt64(recognitionPositionSeconds),
             "operation_id" to optionalText(operationId),
             "pdf_key" to optionalText(pdfKey),
             "error_message" to optionalText(errorMessage),
@@ -156,9 +157,8 @@ class YdbJobRepository(
         attempts = getColumn("attempt_count").int32,
         leaseUntil = timestampOrNull("lease_until"),
         dispatchAt = timestampOrNull("dispatch_at"),
-        audioPositionSeconds = getColumn("audio_position_seconds").let {
-            if (it.isOptionalItemPresent) it.optionalItem.int64 else null
-        },
+        audioPositionSeconds = int64OrNull("audio_position_seconds"),
+        recognitionPositionSeconds = int64OrNull("recognition_position_seconds"),
         operationId = textOrNull("operation_id"),
         pdfKey = textOrNull("pdf_key"),
         errorMessage = textOrNull("error_message"),
@@ -169,11 +169,17 @@ class YdbJobRepository(
     private fun ResultSetReader.timestampOrNull(name: String): Instant? =
         getColumn(name).let { if (it.isOptionalItemPresent) it.optionalItem.timestamp else null }
 
+    private fun ResultSetReader.int64OrNull(name: String) =
+        getColumn(name).let { if (it.isOptionalItemPresent) it.optionalItem.int64 else null }
+
     private fun ResultSetReader.textOrNull(name: String): String? =
         getColumn(name).let { if (it.isOptionalItemPresent) it.optionalItem.text else null }
 
     private fun optionalTimestamp(value: Instant?) =
         value?.let { PrimitiveValue.newTimestamp(it).makeOptional() } ?: OptionalType.of(PrimitiveType.Timestamp).emptyValue()
+
+    private fun optionalInt64(value: Long?) =
+        value?.let { PrimitiveValue.newInt64(it).makeOptional() } ?: OptionalType.of(PrimitiveType.Int64).emptyValue()
 
     private fun optionalText(value: String?) =
         value?.let { PrimitiveValue.newText(it).makeOptional() } ?: OptionalType.of(PrimitiveType.Text).emptyValue()
@@ -184,7 +190,8 @@ class YdbJobRepository(
                 id: Utf8, created_at: Timestamp, title: Utf8, video_url: Utf8,
                 deadline_at: Timestamp, ready_at: Timestamp, job_status: Utf8, job_stage: Utf8,
                 stage_version: Int64, row_revision: Int64, attempt_count: Int32,
-                lease_until: Timestamp?, dispatch_at: Timestamp?, audio_position_seconds: Int64?, operation_id: Utf8?,
+                lease_until: Timestamp?, dispatch_at: Timestamp?, audio_position_seconds: Int64?,
+                recognition_position_seconds: Int64?, operation_id: Utf8?,
                 pdf_key: Utf8?, error_message: Utf8?, finished_at: Timestamp?, cleanup_pending: Bool
             >;
         """.trimIndent()
