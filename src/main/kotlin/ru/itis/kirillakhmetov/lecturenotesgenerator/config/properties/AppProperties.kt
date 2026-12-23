@@ -6,4 +6,5 @@ import java.time.Duration
 @ConfigurationProperties("app")
 class AppProperties(
     val jobProcessingTimeout: Duration,
+    val pdfFontPath: String,
 )

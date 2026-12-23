@@ -42,7 +42,7 @@
                     th:text="${job.status.label}"></span>
             </td>
             <td>
-              <a th:if="${job.status.name() == 'SUCCEEDED'}"
+              <a th:if="${job.status.name() == 'SUCCEEDED' and job.pdfKey != null}"
                  th:href="@{/jobs/{id}/pdf(id=${job.id})}">Скачать PDF</a>
               <span class="field-error" th:if="${job.status.name() == 'FAILED'}"
                     th:text="${job.errorMessage}"></span>

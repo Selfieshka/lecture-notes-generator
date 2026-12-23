@@ -15,7 +15,6 @@ import java.time.Duration
 
 @Configuration(proxyBeanMethods = false)
 @Profile("cloud")
-@ConditionalOnProperty(name = ["app.mode"], havingValue = "worker")
 class StorageClients(
     properties: CloudProperties,
     private val credentials: StaticCredentialsProvider,
@@ -24,6 +23,7 @@ class StorageClients(
     private val region = Region.of(properties.region)
 
     @Bean
+    @ConditionalOnProperty(name = ["app.mode"], havingValue = "worker")
     fun s3Client(): S3Client = S3Client.builder()
         .endpointOverride(endpoint)
         .region(region)

@@ -8,6 +8,7 @@ server:
 app:
   mode: ${APP_MODE:web}
   job-processing-timeout: ${JOB_PROCESSING_TIMEOUT:26h}
+  pdf-font-path: ${PDF_FONT_PATH:/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf}
   cloud:
     region: ${YC_REGION:ru-central1}
     folder-id: ${YC_FOLDER_ID:}

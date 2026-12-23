@@ -14,6 +14,7 @@ CREATE TABLE `vvot15-jobs-table` (
     dispatch_at Timestamp,
     audio_position_seconds Int64,
     recognition_position_seconds Int64,
+    summary_offset_bytes Int64,
     operation_id Utf8,
     pdf_key Utf8,
     error_message Utf8,

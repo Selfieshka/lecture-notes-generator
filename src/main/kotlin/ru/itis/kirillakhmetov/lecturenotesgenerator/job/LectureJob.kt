@@ -19,6 +19,7 @@ data class LectureJob(
     val dispatchAt: Instant? = createdAt,
     val audioPositionSeconds: Long? = null,
     val recognitionPositionSeconds: Long? = null,
+    val summaryOffsetBytes: Long? = null,
     val operationId: String? = null,
     val pdfKey: String? = null,
     val errorMessage: String? = null,

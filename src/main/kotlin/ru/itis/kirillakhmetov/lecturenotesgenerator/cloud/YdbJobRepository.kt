@@ -99,6 +99,7 @@ class YdbJobRepository(
                     dispatch_at = $job.dispatch_at,
                     audio_position_seconds = $job.audio_position_seconds,
                     recognition_position_seconds = $job.recognition_position_seconds,
+                    summary_offset_bytes = $job.summary_offset_bytes,
                     operation_id = $job.operation_id,
                     pdf_key = $job.pdf_key,
                     error_message = $job.error_message,
@@ -135,6 +136,7 @@ class YdbJobRepository(
             "dispatch_at" to optionalTimestamp(dispatchAt),
             "audio_position_seconds" to optionalInt64(audioPositionSeconds),
             "recognition_position_seconds" to optionalInt64(recognitionPositionSeconds),
+            "summary_offset_bytes" to optionalInt64(summaryOffsetBytes),
             "operation_id" to optionalText(operationId),
             "pdf_key" to optionalText(pdfKey),
             "error_message" to optionalText(errorMessage),
@@ -159,6 +161,7 @@ class YdbJobRepository(
         dispatchAt = timestampOrNull("dispatch_at"),
         audioPositionSeconds = int64OrNull("audio_position_seconds"),
         recognitionPositionSeconds = int64OrNull("recognition_position_seconds"),
+        summaryOffsetBytes = int64OrNull("summary_offset_bytes"),
         operationId = textOrNull("operation_id"),
         pdfKey = textOrNull("pdf_key"),
         errorMessage = textOrNull("error_message"),
@@ -191,7 +194,7 @@ class YdbJobRepository(
                 deadline_at: Timestamp, ready_at: Timestamp, job_status: Utf8, job_stage: Utf8,
                 stage_version: Int64, row_revision: Int64, attempt_count: Int32,
                 lease_until: Timestamp?, dispatch_at: Timestamp?, audio_position_seconds: Int64?,
-                recognition_position_seconds: Int64?, operation_id: Utf8?,
+                recognition_position_seconds: Int64?, summary_offset_bytes: Int64?, operation_id: Utf8?,
                 pdf_key: Utf8?, error_message: Utf8?, finished_at: Timestamp?, cleanup_pending: Bool
             >;
         """.trimIndent()
