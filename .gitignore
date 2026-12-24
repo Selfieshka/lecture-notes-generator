@@ -37,6 +37,8 @@ Thumbs.db
 *.tfstate.*
 *.tfvars
 !*.tfvars.example
+*.tfvars.json
+*.tfplan
 crash.log
 crash.*.log
 override.tf

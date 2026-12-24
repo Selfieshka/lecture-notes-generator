@@ -40,6 +40,10 @@ kotlin {
     }
 }
 
+tasks.named('bootJar') {
+    archiveFileName = 'lecture-notes-generator.jar'
+}
+
 tasks.named('test') {
     useJUnitPlatform()
 }
