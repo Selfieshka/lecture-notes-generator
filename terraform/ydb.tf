@@ -27,6 +27,7 @@ locals {
 resource "yandex_ydb_database_serverless" "jobs" {
   name        = "${var.prefix}-db"
   location_id = "ru-central1"
+  sleep_after = 90
 }
 
 resource "yandex_ydb_table" "jobs" {
